@@ -1,47 +1,71 @@
 package com.example.androidopenglopenclinterop
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
+import android.view.TextureView
+import android.view.View
+import android.widget.Toast
 import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.example.androidopenglopenclinterop.ui.theme.AndroidOpenGLOpenCLInteropTheme
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            AndroidOpenGLOpenCLInteropTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
-            }
+    private lateinit var textureView: TextureView
+    private lateinit var cameraPreview: CameraPreview
+    
+    // 使用新的ActivityResult API处理权限
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            setupCamera()
+        } else {
+            Toast.makeText(this, "相机权限被拒绝", Toast.LENGTH_SHORT).show()
         }
     }
-}
-
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
-
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    AndroidOpenGLOpenCLInteropTheme {
-        Greeting("Android")
+    
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+        
+        textureView = findViewById(R.id.texture_view)
+        
+        // 检查相机权限
+        if (hasCameraPermission()) {
+            setupCamera()
+        } else {
+            requestCameraPermission()
+        }
+    }
+    
+    private fun setupCamera() {
+        cameraPreview = CameraPreview(this, textureView)
+    }
+    
+    private fun hasCameraPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            this,
+            Manifest.permission.CAMERA
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+    
+    private fun requestCameraPermission() {
+        requestPermissionLauncher.launch(Manifest.permission.CAMERA)
+    }
+    
+    override fun onResume() {
+        super.onResume()
+        if (::cameraPreview.isInitialized && hasCameraPermission()) {
+            cameraPreview.startCamera()
+        }
+    }
+    
+    override fun onPause() {
+        super.onPause()
+        if (::cameraPreview.isInitialized) {
+            cameraPreview.closeCamera()
+        }
     }
 }
