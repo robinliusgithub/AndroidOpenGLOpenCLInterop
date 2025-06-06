@@ -11,11 +11,7 @@
         android:layout_height="match_parent"
         android:layout_centerInParent="true">
         
-        <TextureView
-            android:id="@+id/texture_view"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:layout_gravity="center" />
+        <!-- GLSurfaceView将在代码中动态添加到这个容器 -->
     </FrameLayout>
 
     <TextView

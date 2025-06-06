@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.AndroidOpenGLOpenCLInterop" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- 修改主题以允许选项菜单显示 -->
+    <style name="Theme.AndroidOpenGLOpenCLInterop" parent="android:Theme.Material.Light" />
 </resources>
