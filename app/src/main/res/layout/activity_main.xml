@@ -40,4 +40,17 @@
         android:background="#60000000"
         android:padding="8dp"/>
 
+    <TextView
+        android:id="@+id/opencl_status"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentStart="true"
+        android:layout_margin="16dp"
+        android:text="OpenCL: 检查中..."
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:background="#60000000"
+        android:padding="6dp"/>
+
 </RelativeLayout>

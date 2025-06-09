@@ -82,6 +82,8 @@ public abstract class CameraGLRendererBase implements GLSurfaceView.Renderer, Su
     protected boolean mEnabled = true;
     protected boolean mIsStarted = false;
 
+    protected boolean mProcessFBO = false; // true if FBO is used for processing
+
     protected CameraGLSurfaceView mView;
 
     protected abstract void openCamera(int id);
@@ -101,14 +103,14 @@ public abstract class CameraGLRendererBase implements GLSurfaceView.Renderer, Su
 
     @Override
     public synchronized void onFrameAvailable(SurfaceTexture surfaceTexture) {
-        //Log.i(LOGTAG, "onFrameAvailable");
+        Log.i(LOGTAG, "onFrameAvailable");
         mUpdateST = true;
         mView.requestRender();
     }
 
     @Override
     public void onDrawFrame(GL10 gl) {
-        //Log.i(LOGTAG, "onDrawFrame start");
+        Log.i(LOGTAG, "onDrawFrame start");
 
         if (!mHaveFBO)
             return;
@@ -130,19 +132,25 @@ public abstract class CameraGLRendererBase implements GLSurfaceView.Renderer, Su
                 // call user code (texFBO -> texDraw)
                 boolean modified = texListener.onCameraTexture(texFBO[0], texDraw[0], mCameraWidth, mCameraHeight);
 
+                if (mProcessFBO && !modified) {
+                    initFBO(mCameraWidth, mCameraHeight);
+                    Log.d(LOGTAG, "FBO recreated due to user callback not sharing texFBO to opencl");
+                }
                 if(modified) {
                     // texDraw -> screen
                     drawTex(texDraw[0], false, 0);
                 } else {
                     // texFBO -> screen
-                    drawTex(texFBO[0], false, 0);
+                    drawTex(texFBO[0], false, 0);//从PROCESSING_MODE_OCL_DIRECT切换回 PROCESSING_MODE_NO_PROCESSING ，通过FBO上屏画面卡住
+                    //drawTex(texCamera[0], true, 0);//从PROCESSING_MODE_OCL_DIRECT切换回 PROCESSING_MODE_NO_PROCESSING ，直接通过oes纹理上面则没问题，为什么
                 }
+                mProcessFBO = modified;
             } else {
                 Log.d(LOGTAG, "texCamera(OES) -> screen");
                 // texCamera(OES) -> screen
                 drawTex(texCamera[0], true, 0);
             }
-            //Log.i(LOGTAG, "onDrawFrame end");
+            Log.i(LOGTAG, "onDrawFrame end");
         }
     }
 

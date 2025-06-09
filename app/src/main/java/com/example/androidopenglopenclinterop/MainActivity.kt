@@ -18,6 +18,7 @@ class MainActivity : ComponentActivity() {
     private lateinit var glSurfaceView: MyGLSurfaceView
     private lateinit var previewContainer: FrameLayout
     private lateinit var processingModeText: TextView
+    private lateinit var openclStatusText: TextView
     
     private var builtWithOpenCL = false
     
@@ -44,9 +45,13 @@ class MainActivity : ComponentActivity() {
         
         previewContainer = findViewById(R.id.preview_container)
         processingModeText = findViewById(R.id.processing_mode)
+        openclStatusText = findViewById(R.id.opencl_status)
         
         // 检查OpenCL是否可用
-        //builtWithOpenCL = NativePart.builtWithOpenCL()
+        builtWithOpenCL = NativePart.builtWithOpenCL()
+        
+        // 更新OpenCL状态显示
+        openclStatusText.text = if (builtWithOpenCL) "OpenCL: 可用" else "OpenCL: 不可用"
         
         // 检查相机权限
         if (hasCameraPermission()) {
@@ -113,10 +118,12 @@ class MainActivity : ComponentActivity() {
     // 创建菜单
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add("无处理")
-        menu.add("CPU处理")
         if (builtWithOpenCL) {
             menu.add("OpenCL直接处理")
-            menu.add("通过OpenCV使用OpenCL")
+        } else {
+            // 如果没有OpenCL支持，添加提示菜单项
+            val item = menu.add("OpenCL不可用")
+            item.isEnabled = false
         }
         return true
     }
@@ -131,17 +138,20 @@ class MainActivity : ComponentActivity() {
                 procMode = NativePart.PROCESSING_MODE_NO_PROCESSING
                 procName = "处理模式：无处理"
             }
-            "CPU处理" -> {
-                procMode = NativePart.PROCESSING_MODE_CPU
-                procName = "处理模式：CPU"
-            }
             "OpenCL直接处理" -> {
-                procMode = NativePart.PROCESSING_MODE_OCL_DIRECT
-                procName = "处理模式：OpenCL直接"
+                if (builtWithOpenCL) {
+                    procMode = NativePart.PROCESSING_MODE_OCL_DIRECT
+                    procName = "处理模式：OpenCL直接"
+                    Toast.makeText(this, "已切换到OpenCL直接处理模式", Toast.LENGTH_SHORT).show()
+                } else {
+                    procMode = NativePart.PROCESSING_MODE_NO_PROCESSING
+                    procName = "处理模式：OpenCL不可用"
+                    Toast.makeText(this, "设备不支持OpenCL", Toast.LENGTH_LONG).show()
+                }
             }
-            "通过OpenCV使用OpenCL" -> {
-                procMode = NativePart.PROCESSING_MODE_OCL_OCV
-                procName = "处理模式：OpenCV OpenCL"
+            "OpenCL不可用" -> {
+                // 不可用项，不做任何操作
+                return true
             }
             else -> {
                 procMode = NativePart.PROCESSING_MODE_NO_PROCESSING
@@ -149,8 +159,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         
-        glSurfaceView.setProcessingMode(procMode)
-        processingModeText.text = procName
+        if (::glSurfaceView.isInitialized) {
+            glSurfaceView.setProcessingMode(procMode)
+            processingModeText.text = procName
+        }
         
         return true
     }

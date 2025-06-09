@@ -18,7 +18,7 @@ public class MyGLSurfaceView extends CameraGLSurfaceView implements CameraGLSurf
 
     static final String LOGTAG = "MyGLSurfaceView";
     protected int procMode = NativePart.PROCESSING_MODE_NO_PROCESSING;
-    static final String[] procModeName = new String[] {"No Processing", "CPU", "OpenCL Direct", "OpenCL via OpenCV"};
+    static final String[] procModeName = new String[] {"No Processing", "CPU", "OpenCL Direct"};
     protected int  frameCounter;
     protected long lastNanoTime;
     public TextView mFpsText = null;
@@ -47,12 +47,12 @@ public class MyGLSurfaceView extends CameraGLSurfaceView implements CameraGLSurf
     @Override
     public void surfaceCreated(SurfaceHolder holder) {
         super.surfaceCreated(holder);
-        //NativePart.initCL();
+        NativePart.initCL();
     }
 
     @Override
     public void surfaceDestroyed(SurfaceHolder holder) {
-        //NativePart.closeCL();
+        NativePart.closeCL();
         super.surfaceDestroyed(holder);
     }
 
@@ -77,8 +77,8 @@ public class MyGLSurfaceView extends CameraGLSurfaceView implements CameraGLSurf
             }
         });
         // 即使在无处理模式下，也初始化 OpenCL 环境，这样切换到其他处理模式时不需要重新初始化
-        //if (NativePart.builtWithOpenCL())
-            //NativePart.initCL();
+        if (NativePart.builtWithOpenCL())
+            NativePart.initCL();
         frameCounter = 0;
         lastNanoTime = System.nanoTime();
         Log.d(LOGTAG, "Camera view started: " + width + "x" + height + ", mode: " + procModeName[procMode]);
@@ -116,14 +116,14 @@ public class MyGLSurfaceView extends CameraGLSurfaceView implements CameraGLSurf
             lastNanoTime = System.nanoTime();
         }
 
-
+        Log.d("CameraGLRendererBase", "processing mode: " + procModeName[procMode]);
         if(procMode == NativePart.PROCESSING_MODE_NO_PROCESSING) {
             // 无处理模式，直接显示原始图像
             Log.d(LOGTAG, "No processing mode - displaying original frame");
             return false;
         }
 
-        // 其他处理模式：CPU、OpenCL Direct、OpenCL via OpenCV
+        // 其他处理模式：OpenCL Direct
         NativePart.processFrame(texIn, texOut, width, height, procMode);
         return true;
     }

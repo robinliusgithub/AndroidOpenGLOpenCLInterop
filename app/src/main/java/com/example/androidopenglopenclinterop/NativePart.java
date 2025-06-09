@@ -3,14 +3,11 @@ package com.example.androidopenglopenclinterop;
 public class NativePart {
     static
     {
-        // 不再依赖 OpenCV
-        //System.loadLibrary("JNIpart");
+        System.loadLibrary("JNIpart");
     }
 
     public static final int PROCESSING_MODE_NO_PROCESSING = 0;
-    public static final int PROCESSING_MODE_CPU = 1;
-    public static final int PROCESSING_MODE_OCL_DIRECT = 2;
-    public static final int PROCESSING_MODE_OCL_OCV = 3;
+    public static final int PROCESSING_MODE_OCL_DIRECT = 1;
 
     public static native boolean builtWithOpenCL();
     public static native int initCL();
